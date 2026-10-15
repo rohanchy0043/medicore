@@ -12,7 +12,7 @@ Set the repository's About description and topics in GitHub's repository setting
 
 Suggested repository topics:
 
-`clinic-management`, `clinic-management-system`, `healthcare`, `medical-software`, `laravel`, `php`, `mysql`, `patient-management`, `patient-records`, `appointment-scheduling`, `prescription-management`, `pharmacy-inventory`, `medical-billing`, `role-based-access-control`, `bootstrap`
+`clinic-management`, `clinic-management-system`, `clinic-software`, `healthcare`, `healthcare-management`, `medical-software`, `laravel`, `php`, `mysql`, `bootstrap`, `patient-management`, `patient-records`, `appointment-scheduling`, `appointment-management`, `prescription-management`, `pharmacy-inventory`, `pharmacy-management`, `inventory-management`, `medical-billing`, `role-based-access-control`
 
 These values are suggestions for the repository owner to apply; a local README cannot update GitHub's repository metadata.
 

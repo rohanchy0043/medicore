@@ -55,13 +55,14 @@ class DashboardController extends Controller
         } else {
             $data['cards'] = [
                 ['label' => 'Total patients', 'value' => Patient::count(), 'icon' => 'users'],
-                ['label' => 'Active doctors', 'value' => Doctor::where('is_active', true)->count(), 'icon' => 'stethoscope'],
+                ['label' => 'Total doctors', 'value' => Doctor::count(), 'icon' => 'stethoscope'],
                 ["label" => "Today's appointments", 'value' => Appointment::whereDate('starts_at', $today)->count(), 'icon' => 'calendar'],
-                ['label' => 'Completed consultations', 'value' => Consultation::whereDate('consulted_at', $today)->count(), 'icon' => 'clipboard'],
+                ['label' => 'Completed appointments', 'value' => Appointment::whereDate('starts_at', $today)->where('status', 'completed')->count(), 'icon' => 'clipboard'],
                 ['label' => 'Pending appointments', 'value' => Appointment::whereIn('status', ['scheduled', 'confirmed'])->count(), 'icon' => 'clock'],
+                ['label' => 'Cancelled today', 'value' => Appointment::whereDate('starts_at', $today)->where('status', 'cancelled')->count(), 'icon' => 'alert'],
+                ['label' => 'Daily revenue', 'value' => number_format((float) Payment::whereDate('paid_at', $today)->selectRaw("SUM(CASE WHEN type = 'refund' THEN -amount ELSE amount END) as net_total")->value('net_total'), 2), 'icon' => 'cash'],
                 ['label' => 'Monthly revenue', 'value' => number_format((float) Payment::whereMonth('paid_at', now()->month)->whereYear('paid_at', now()->year)->selectRaw("SUM(CASE WHEN type = 'refund' THEN -amount ELSE amount END) as net_total")->value('net_total'), 2), 'icon' => 'cash'],
                 ['label' => 'Outstanding', 'value' => number_format((float) Invoice::whereIn('status', ['unpaid', 'partially_paid'])->selectRaw('SUM(total - paid_total) as balance')->value('balance'), 2), 'icon' => 'receipt'],
-                ['label' => 'Doctors available today', 'value' => Doctor::where('is_active', true)->whereHas('schedules', fn ($q) => $q->where('weekday', now()->isoWeekday())->where('is_available', true))->count(), 'icon' => 'stethoscope'],
             ];
             $data['appointmentStats'] = Appointment::query()->selectRaw('status, COUNT(*) as total')->groupBy('status')->get();
             $data['appointments'] = Appointment::with(['patient', 'doctor.user'])->whereDate('starts_at', $today)->orderBy('starts_at')->limit(8)->get();

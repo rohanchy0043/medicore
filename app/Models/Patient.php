@@ -12,7 +12,7 @@ use Illuminate\Notifications\Notifiable;
 class Patient extends Model
 {
     use HasFactory, SoftDeletes, Notifiable;
-    protected $fillable = ['patient_number', 'first_name', 'last_name', 'date_of_birth', 'gender', 'phone', 'email', 'address', 'blood_group', 'allergies', 'medical_history', 'emergency_contact_name', 'emergency_contact_phone', 'created_by'];
+    protected $fillable = ['patient_number', 'first_name', 'last_name', 'date_of_birth', 'gender', 'phone', 'email', 'address', 'blood_group', 'allergies', 'medical_history', 'chronic_conditions', 'emergency_contact_name', 'emergency_contact_phone', 'created_by'];
     protected function casts(): array { return ['date_of_birth' => 'date']; }
     protected $appends = ['full_name'];
     public function getFullNameAttribute(): string { return trim($this->first_name.' '.$this->last_name); }
@@ -20,4 +20,5 @@ class Patient extends Model
     public function appointments(): HasMany { return $this->hasMany(Appointment::class); }
     public function consultations(): HasMany { return $this->hasMany(Consultation::class); }
     public function invoices(): HasMany { return $this->hasMany(Invoice::class); }
+    public function documents(): HasMany { return $this->hasMany(MedicalDocument::class); }
 }

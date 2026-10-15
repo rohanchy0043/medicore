@@ -2,10 +2,10 @@
 <body><main class="auth-page"><section class="auth-card"><div class="auth-brand"><span class="brand-mark">M</span> MediCore</div><h1 class="auth-heading">Welcome back</h1><p class="auth-note">Sign in to manage your clinic workspace.</p>
     @if(session('status'))<div class="alert alert-success">{{ session('status') }}</div>@endif
     @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
-    <form method="post" action="{{ route('login.store') }}">@csrf
-        <div class="mb-3"><label class="form-label" for="email">Work email</label><input class="form-control" id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="username" required autofocus></div>
-        <div class="mb-3"><label class="form-label" for="password">Password</label><input class="form-control" id="password" type="password" name="password" autocomplete="current-password" required></div>
+    <form method="post" action="{{ route('login.store') }}" data-loading-form>@csrf
+        <div class="mb-3"><label class="form-label" for="email">Work email</label><input class="form-control" id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="username" required autofocus aria-describedby="email-error">@error('email')<div class="invalid-feedback d-block" id="email-error">{{ $message }}</div>@enderror</div>
+        <div class="mb-3"><label class="form-label" for="password">Password</label><div class="input-group"><input class="form-control" id="password" type="password" name="password" autocomplete="current-password" required><button class="btn btn-outline-secondary" type="button" data-password-toggle="password" aria-label="Show password">Show</button></div>@error('password')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
         <div class="d-flex align-items-center justify-content-between mb-4"><label class="small text-secondary"><input type="checkbox" name="remember" value="1" class="form-check-input me-1"> Remember me</label><a class="small" href="{{ route('password.request') }}">Forgot password?</a></div>
-        <button class="btn btn-primary w-100">Sign in</button>
-    </form><p class="small text-center text-secondary mt-4 mb-0">Secure access for authorized clinic staff.</p>
-</section></main></body></html>
+        <button class="btn btn-primary w-100" data-submit-label="Signing in…">Sign in</button>
+    </form>@if(config('medicore.public_registration'))<p class="small text-center mt-3 mb-0">Need an account? <a href="{{ route('register') }}">Create one</a></p>@endif<p class="small text-center text-secondary mt-4 mb-0">Secure access for authorized clinic staff.</p>
+</section><script>document.querySelectorAll('[data-password-toggle]').forEach(button=>button.addEventListener('click',()=>{const input=document.getElementById(button.dataset.passwordToggle);const visible=input.type==='password';input.type=visible?'text':'password';button.textContent=visible?'Hide':'Show';button.setAttribute('aria-label',visible?'Hide password':'Show password')}));document.querySelectorAll('[data-loading-form]').forEach(form=>form.addEventListener('submit',()=>{const button=form.querySelector('[type=submit]');if(button){button.disabled=true;button.textContent=button.dataset.submitLabel||'Please wait…'}}));</script></main></body></html>

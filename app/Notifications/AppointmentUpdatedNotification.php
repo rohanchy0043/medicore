@@ -11,7 +11,7 @@ class AppointmentUpdatedNotification extends Notification
 {
     use Queueable;
     public function __construct(public Appointment $appointment, public string $message = 'Your appointment has been scheduled.') {}
-    public function via(object $notifiable): array { return ['mail', 'database']; }
+    public function via(object $notifiable): array { return $notifiable->email ? ['mail', 'database'] : ['database']; }
     public function toMail(object $notifiable): MailMessage
     {
         $appointment = $this->appointment->loadMissing('doctor.user');

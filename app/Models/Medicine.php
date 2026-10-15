@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Medicine extends Model
 {
     use SoftDeletes;
-    protected $fillable = ['category_id', 'name', 'generic_name', 'sku', 'unit', 'reorder_level', 'is_active'];
+    protected $fillable = ['category_id', 'name', 'brand', 'generic_name', 'manufacturer', 'sku', 'unit', 'reorder_level', 'is_active'];
     protected function casts(): array { return ['is_active' => 'boolean']; }
     public function category(): BelongsTo { return $this->belongsTo(MedicineCategory::class); }
     public function batches(): HasMany { return $this->hasMany(MedicineBatch::class); }

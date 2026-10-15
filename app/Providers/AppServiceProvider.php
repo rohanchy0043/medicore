@@ -17,6 +17,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Foundation\Http\Events\RequestHandled::class, static function ($event): void {
+            if ($event->request->user() || $event->request->is('login', 'register', 'forgot-password', 'reset-password/*', 'verify-email*', 'email/verify*', 'invitations/*', 'invite/*', 'dashboard', 'dashboard/*')) {
+                $event->response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+            }
+        });
         Gate::policy(Patient::class, PatientPolicy::class);
         Gate::policy(Appointment::class, AppointmentPolicy::class);
         Gate::policy(Consultation::class, ConsultationPolicy::class);

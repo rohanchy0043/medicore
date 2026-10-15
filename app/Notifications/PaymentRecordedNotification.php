@@ -11,7 +11,7 @@ class PaymentRecordedNotification extends Notification
 {
     use Queueable;
     public function __construct(public Payment $payment) {}
-    public function via(object $notifiable): array { return ['mail', 'database']; }
+    public function via(object $notifiable): array { return $notifiable->email ? ['mail', 'database'] : ['database']; }
     public function toMail(object $notifiable): MailMessage
     {
         $payment = $this->payment->loadMissing('invoice');

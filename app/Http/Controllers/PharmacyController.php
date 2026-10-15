@@ -20,7 +20,7 @@ class PharmacyController extends Controller
     {
         abort_unless($request->user()->hasRole(['super_admin', 'pharmacist']), 403);
         $medicines = Medicine::with(['category', 'batches' => fn ($q) => $q->orderBy('expires_on')])->orderBy('name')->paginate(20);
-        return view('pharmacy.index', ['medicines' => $medicines, 'categories' => MedicineCategory::orderBy('name')->get(), 'suppliers' => Supplier::orderBy('name')->get()]);
+        return view('pharmacy.index', ['medicines' => $medicines, 'categories' => MedicineCategory::orderBy('name')->get(), 'suppliers' => Supplier::orderBy('name')->get(), 'expiredBatches' => MedicineBatch::with('medicine')->whereDate('expires_on', '<', today())->where('quantity', '>', 0)->orderBy('expires_on')->limit(25)->get()]);
     }
     public function create(Request $request): View
     {
@@ -30,7 +30,7 @@ class PharmacyController extends Controller
     public function store(Request $request, AuditLogger $audit): RedirectResponse
     {
         abort_unless($request->user()->hasRole('super_admin'), 403);
-        $data = $request->validate(['name' => ['required', 'string', 'max:160'], 'generic_name' => ['nullable', 'string', 'max:160'], 'category_id' => ['nullable', 'exists:medicine_categories,id'], 'sku' => ['nullable', 'string', 'max:100', 'unique:medicines,sku'], 'unit' => ['required', 'string', 'max:40'], 'reorder_level' => ['required', 'integer', 'min:0', 'max:100000']]);
+        $data = $request->validate(['name' => ['required', 'string', 'max:160'], 'brand' => ['nullable', 'string', 'max:160'], 'generic_name' => ['nullable', 'string', 'max:160'], 'manufacturer' => ['nullable', 'string', 'max:160'], 'category_id' => ['nullable', 'exists:medicine_categories,id'], 'sku' => ['nullable', 'string', 'max:100', 'unique:medicines,sku'], 'unit' => ['required', 'string', 'max:40'], 'reorder_level' => ['required', 'integer', 'min:0', 'max:100000']]);
         $data['sku'] = $data['sku'] ?: 'MED-'.strtoupper(Str::random(8));
         $medicine = Medicine::create($data); $audit->log($request, 'medicine.created', $medicine);
         return redirect()->route('pharmacy.index')->with('success', 'Medicine created.');
@@ -43,7 +43,7 @@ class PharmacyController extends Controller
     public function update(Request $request, Medicine $medicine, AuditLogger $audit): RedirectResponse
     {
         abort_unless($request->user()->hasRole('super_admin'), 403);
-        $data = $request->validate(['name' => ['required', 'string', 'max:160'], 'generic_name' => ['nullable', 'string', 'max:160'], 'category_id' => ['nullable', 'exists:medicine_categories,id'], 'sku' => ['required', 'string', 'max:100', 'unique:medicines,sku,'.$medicine->id], 'unit' => ['required', 'string', 'max:40'], 'reorder_level' => ['required', 'integer', 'min:0', 'max:100000'], 'is_active' => ['sometimes', 'boolean']]);
+        $data = $request->validate(['name' => ['required', 'string', 'max:160'], 'brand' => ['nullable', 'string', 'max:160'], 'generic_name' => ['nullable', 'string', 'max:160'], 'manufacturer' => ['nullable', 'string', 'max:160'], 'category_id' => ['nullable', 'exists:medicine_categories,id'], 'sku' => ['required', 'string', 'max:100', 'unique:medicines,sku,'.$medicine->id], 'unit' => ['required', 'string', 'max:40'], 'reorder_level' => ['required', 'integer', 'min:0', 'max:100000'], 'is_active' => ['sometimes', 'boolean']]);
         $medicine->update($data); $audit->log($request, 'medicine.updated', $medicine);
         return redirect()->route('pharmacy.index')->with('success', 'Medicine updated.');
     }

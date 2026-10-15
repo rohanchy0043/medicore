@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Appointment;
 use App\Models\ClinicSetting;
+use App\Models\ClinicService;
 use App\Models\Invoice;
 use App\Models\Medicine;
 use App\Models\Payment;
@@ -35,6 +36,15 @@ class BillingService
                 $unit = (float) $batch->selling_price;
                 $total = $unit * (int) $line['quantity'];
                 $items[] = ['description' => $medicine->name, 'medicine_id' => $medicine->id, 'quantity' => (int) $line['quantity'], 'unit_price' => $unit, 'line_total' => $total];
+                $subtotal += $total;
+            }
+            foreach ($data['services'] ?? [] as $line) {
+                $service = ClinicService::query()->whereKey($line['clinic_service_id'])->lockForUpdate()->firstOrFail();
+                if (! $service->is_active) { throw ValidationException::withMessages(['services' => "{$service->name} is not currently available."]); }
+                $quantity = (int) $line['quantity'];
+                $unit = (float) $service->price;
+                $total = $unit * $quantity;
+                $items[] = ['description' => $service->name, 'clinic_service_id' => $service->id, 'quantity' => $quantity, 'unit_price' => $unit, 'line_total' => $total];
                 $subtotal += $total;
             }
             $discount = (float) ($data['discount'] ?? 0);

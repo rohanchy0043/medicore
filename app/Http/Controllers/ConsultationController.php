@@ -23,7 +23,7 @@ class ConsultationController extends Controller
     public function store(Request $request, Appointment $appointment, ConsultationService $service, AuditLogger $audit): RedirectResponse
     {
         $this->authorize('create', Consultation::class);
-        $data = $request->validate(['symptoms' => ['nullable', 'string', 'max:5000'], 'diagnosis' => ['required', 'string', 'max:5000'], 'examination_notes' => ['nullable', 'string', 'max:5000'], 'treatment_plan' => ['nullable', 'string', 'max:5000'], 'follow_up_instructions' => ['nullable', 'string', 'max:5000'], 'follow_up_date' => ['nullable', 'date', 'after_or_equal:today']]);
+        $data = $request->validate(['symptoms' => ['nullable', 'string', 'max:5000'], 'diagnosis' => ['required', 'string', 'max:5000'], 'examination_notes' => ['nullable', 'string', 'max:5000'], 'doctor_notes' => ['nullable', 'string', 'max:5000'], 'treatment_plan' => ['nullable', 'string', 'max:5000'], 'follow_up_instructions' => ['nullable', 'string', 'max:5000'], 'follow_up_date' => ['nullable', 'date', 'after_or_equal:today']]);
         $consultation = $service->create($appointment, $request->user(), $data);
         $audit->log($request, 'consultation.created', $consultation);
         return redirect()->route('appointments.show', $appointment)->with('success', 'Consultation saved to the patient record.');

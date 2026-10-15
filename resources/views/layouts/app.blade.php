@@ -13,7 +13,7 @@
 <body>
 <div class="app-shell">
     <aside class="sidebar">
-        <a href="{{ route('dashboard') }}" class="brand"><span class="brand-mark">M</span><span>MediCore<small>Clinic operations</small></span></a>
+        <a href="{{ route('dashboard') }}" class="brand"><span class="brand-mark">@if($clinicLogo=\App\Models\ClinicSetting::valueFor('logo'))<img src="{{ asset('storage/'.$clinicLogo) }}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">@else <span>M</span> @endif</span><span>{{ \App\Models\ClinicSetting::valueFor('clinic_name','MediCore') }}<small>Clinic operations</small></span></a>
         <div class="nav-label">Workspace</div>
         <a class="side-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><span class="side-icon">◫</span>Overview</a>
         @if(auth()->user()->hasRole(['super_admin','doctor','receptionist']))
@@ -34,9 +34,12 @@
         @endif
         @if(auth()->user()->hasRole('super_admin'))
             <div class="nav-label">Administration</div>
+            <a class="side-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}"><span class="side-icon">Users</span>Staff accounts</a>
+            <a class="side-link {{ request()->routeIs('admin.permissions.*') ? 'active' : '' }}" href="{{ route('admin.permissions.index') }}"><span class="side-icon">Access</span>Role permissions</a>
             <a class="side-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}"><span class="side-icon">◴</span>Reports</a>
-            <a class="side-link {{ request()->routeIs('settings.*') ? 'active' : '' }}" href="{{ route('settings.edit') }}"><span class="side-icon">⚙</span>Clinic settings</a>
+            <a class="side-link {{ request()->routeIs('settings.edit','settings.update') ? 'active' : '' }}" href="{{ route('settings.edit') }}"><span class="side-icon">⚙</span>Clinic settings</a><a class="side-link {{ request()->routeIs('settings.services.*') ? 'active' : '' }}" href="{{ route('settings.services.index') }}"><span class="side-icon">NPR</span>Service prices</a>
             <a class="side-link {{ request()->routeIs('staff.*') ? 'active' : '' }}" href="{{ route('staff.index') }}"><span class="side-icon">♙</span>Staff access</a>
+            <a class="side-link {{ request()->routeIs('activity.*') ? 'active' : '' }}" href="{{ route('activity.index') }}"><span class="side-icon">◷</span>Activity history</a>
         @endif
         <div class="sidebar-footer"><div class="side-user">{{ auth()->user()->name }}</div><div class="side-role">{{ auth()->user()->role?->label }}</div></div>
     </aside>
@@ -45,7 +48,7 @@
             <div class="d-flex align-items-center gap-3"><button type="button" class="btn btn-light mobile-menu" aria-label="Open navigation">☰</button><span class="topbar-title">{{ \App\Models\ClinicSetting::valueFor('clinic_name', 'MediCore Family Clinic') }}</span></div>
             <div class="topbar-actions">
                 <a class="btn btn-light position-relative" href="{{ route('notifications.index') }}" aria-label="Notifications">♧ @if(auth()->user()->unreadNotifications()->count())<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ auth()->user()->unreadNotifications()->count() }}</span>@endif</a>
-                <a href="{{ route('profile.edit') }}" class="d-flex align-items-center gap-2 text-dark"><span class="avatar">{{ strtoupper(substr(auth()->user()->name,0,1)) }}</span><span class="d-none d-sm-block" style="font-size:12px;font-weight:650">{{ auth()->user()->name }}</span></a>
+                <a href="{{ route('profile.edit') }}" class="d-flex align-items-center gap-2 text-dark">@if(auth()->user()->profile_photo_path)<img class="avatar" src="{{ asset('storage/'.auth()->user()->profile_photo_path) }}" alt="">@else<span class="avatar">{{ strtoupper(substr(auth()->user()->name,0,1)) }}</span>@endif<span class="d-none d-sm-block" style="font-size:12px;font-weight:650">{{ auth()->user()->name }}</span></a>
                 <form method="post" action="{{ route('logout') }}">@csrf<button class="btn btn-outline-secondary">Sign out</button></form>
             </div>
         </header>
@@ -60,3 +63,5 @@
 @stack('scripts')
 </body>
 </html>
+
+

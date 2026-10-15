@@ -11,10 +11,12 @@ use App\Http\Controllers\Api\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:8,1');
-Route::middleware(['auth:sanctum', 'clinic.active', 'throttle:120,1'])->group(function (): void {
+Route::middleware(['auth:sanctum', 'clinic.active', 'verified', 'throttle:120,1'])->group(function (): void {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
-    Route::apiResource('patients', PatientController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
+    Route::middleware('permission:patients.view,patients.manage')->group(function (): void {
+        Route::apiResource('patients', PatientController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
+    });
     Route::apiResource('doctors', DoctorController::class)->only(['index', 'store', 'show', 'update']);
     Route::get('/appointments', [AppointmentController::class, 'index']);
     Route::post('/appointments', [AppointmentController::class, 'store']);
@@ -27,6 +29,7 @@ Route::middleware(['auth:sanctum', 'clinic.active', 'throttle:120,1'])->group(fu
     Route::put('/consultations/{consultation}', [ConsultationController::class, 'update']);
     Route::post('/prescriptions', [PrescriptionController::class, 'store']);
     Route::get('/prescriptions/{prescription}', [PrescriptionController::class, 'show']);
+    Route::put('/prescriptions/{prescription}', [PrescriptionController::class, 'update']);
     Route::get('/prescriptions/{prescription}/pdf', [PrescriptionController::class, 'pdf']);
     Route::get('/invoices', [InvoiceController::class, 'index']);
     Route::post('/invoices', [InvoiceController::class, 'store']);

@@ -120,9 +120,9 @@ API routes are documented in [docs/API.md](docs/API.md). Obtain a Sanctum token 
 
 ## GitHub topics
 
-Add these 15 topics to the repository's About section on GitHub to make the project easier to discover:
+Add these 20 topics to the repository's About section on GitHub to make the project easier to discover:
 
-`clinic-management`, `clinic-management-system`, `healthcare`, `medical-software`, `laravel`, `php`, `mysql`, `patient-management`, `patient-records`, `appointment-scheduling`, `prescription-management`, `pharmacy-inventory`, `medical-billing`, `role-based-access-control`, `bootstrap`
+`clinic-management`, `clinic-management-system`, `clinic-software`, `healthcare`, `healthcare-management`, `medical-software`, `laravel`, `php`, `mysql`, `bootstrap`, `patient-management`, `patient-records`, `appointment-scheduling`, `appointment-management`, `prescription-management`, `pharmacy-inventory`, `pharmacy-management`, `inventory-management`, `medical-billing`, `role-based-access-control`
 
 ## Data model
 

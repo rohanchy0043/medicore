@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Doctor extends Model
 {
     use SoftDeletes;
-    protected $fillable = ['user_id', 'specialization_id', 'license_number', 'qualification', 'consultation_fee', 'phone', 'bio', 'is_active'];
+    protected $fillable = ['user_id', 'specialization_id', 'license_number', 'qualification', 'experience_years', 'consultation_fee', 'phone', 'bio', 'is_active'];
     protected function casts(): array { return ['consultation_fee' => 'decimal:2', 'is_active' => 'boolean']; }
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
     public function specialization(): BelongsTo { return $this->belongsTo(Specialization::class); }

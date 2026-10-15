@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
             \App\Models\Permission::firstOrCreate(['name' => $permission], ['label' => Str::headline($permission)]);
         }
         $roles = collect([
-            'super_admin' => 'Super Admin', 'doctor' => 'Doctor', 'receptionist' => 'Receptionist', 'pharmacist' => 'Pharmacist',
+            'super_admin' => 'Super Admin', 'doctor' => 'Doctor', 'receptionist' => 'Receptionist', 'pharmacist' => 'Pharmacist', 'pending' => 'Pending Approval',
         ])->map(fn ($label, $name) => Role::firstOrCreate(['name' => $name], ['label' => $label]));
         $map = [
             'doctor' => ['patients.view', 'appointments.manage', 'consultations.manage'],
@@ -38,10 +38,20 @@ class DatabaseSeeder extends Seeder
 
         if (! app()->environment(['local', 'testing'])) { return; }
 
-        $admin = User::firstOrCreate(['email' => 'admin@medicore.test'], ['name' => 'MediCore Administrator', 'role_id' => $roles['super_admin']->id, 'password' => Hash::make('password'), 'phone' => '+977-9800000000', 'is_active' => true]);
-        $receptionist = User::firstOrCreate(['email' => 'reception@medicore.test'], ['name' => 'Samira Reception', 'role_id' => $roles['receptionist']->id, 'password' => Hash::make('password'), 'is_active' => true]);
-        $doctorUser = User::firstOrCreate(['email' => 'doctor@medicore.test'], ['name' => 'Dr. Alex Sharma', 'role_id' => $roles['doctor']->id, 'password' => Hash::make('password'), 'is_active' => true]);
-        $pharmacist = User::firstOrCreate(['email' => 'pharmacy@medicore.test'], ['name' => 'Mina Pharmacy', 'role_id' => $roles['pharmacist']->id, 'password' => Hash::make('password'), 'is_active' => true]);
+        $admin = User::firstOrCreate(['email' => 'admin@medicore.test'], ['name' => 'MediCore Administrator', 'role_id' => $roles['super_admin']->id, 'password' => Hash::make('password'), 'phone' => '+977-9800000000', 'email_verified_at' => now(), 'is_active' => true]);
+        $receptionist = User::firstOrCreate(['email' => 'reception@medicore.test'], ['name' => 'Samira Reception', 'role_id' => $roles['receptionist']->id, 'password' => Hash::make('password'), 'email_verified_at' => now(), 'is_active' => true]);
+        $doctorUser = User::firstOrCreate(['email' => 'doctor@medicore.test'], ['name' => 'Dr. Alex Sharma', 'role_id' => $roles['doctor']->id, 'password' => Hash::make('password'), 'email_verified_at' => now(), 'is_active' => true]);
+        $pharmacist = User::firstOrCreate(['email' => 'pharmacy@medicore.test'], ['name' => 'Mina Pharmacy', 'role_id' => $roles['pharmacist']->id, 'password' => Hash::make('password'), 'email_verified_at' => now(), 'is_active' => true]);
+        $this->call(DemoAccountsSeeder::class);
+        $admin = User::where('email', 'admin@medicore.test')->firstOrFail();
+        $receptionist = User::where('email', 'reception@medicore.test')->firstOrFail();
+        $doctorUser = User::where('email', 'doctor@medicore.test')->firstOrFail();
+        $pharmacist = User::where('email', 'pharmacy@medicore.test')->firstOrFail();
+        foreach ([$admin, $receptionist, $doctorUser, $pharmacist] as $seedUser) {
+            if (! $seedUser->hasVerifiedEmail()) {
+                $seedUser->forceFill(['email_verified_at' => now()])->save();
+            }
+        }
         $specialty = Specialization::firstOrCreate(['name' => 'General Practice']);
         $doctor = Doctor::firstOrCreate(['user_id' => $doctorUser->id], ['specialization_id' => $specialty->id, 'license_number' => 'DEMO-LIC-001', 'qualification' => 'MBBS', 'consultation_fee' => 1500, 'phone' => '+977-9800000001', 'is_active' => true]);
         foreach ([1, 2, 3, 4, 5] as $weekday) {

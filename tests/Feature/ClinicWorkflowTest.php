@@ -11,6 +11,7 @@ use App\Models\Invoice;
 use App\Models\Medicine;
 use App\Models\MedicineBatch;
 use App\Models\Patient;
+use App\Models\Permission;
 use App\Models\Prescription;
 use App\Models\Payment;
 use App\Models\Role;
@@ -39,6 +40,15 @@ class ClinicWorkflowTest extends TestCase
         Notification::fake();
         foreach (['super_admin', 'doctor', 'receptionist', 'pharmacist'] as $name) {
             $this->roles[$name] = Role::create(['name' => $name, 'label' => ucwords(str_replace('_', ' ', $name))]);
+        }
+        $permissionNames = ['patients.view', 'patients.manage', 'appointments.manage', 'consultations.manage', 'pharmacy.manage', 'billing.manage', 'reports.view', 'settings.manage'];
+        $permissions = collect($permissionNames)->mapWithKeys(fn (string $name) => [$name => Permission::create(['name' => $name, 'label' => ucwords(str_replace('.', ' ', $name))])]);
+        foreach ([
+            'doctor' => ['patients.view', 'appointments.manage', 'consultations.manage'],
+            'receptionist' => ['patients.view', 'patients.manage', 'appointments.manage', 'billing.manage'],
+            'pharmacist' => ['pharmacy.manage', 'billing.manage'],
+        ] as $role => $abilities) {
+            $this->roles[$role]->permissions()->sync($permissions->only($abilities)->pluck('id'));
         }
         $this->admin = User::factory()->create(['role_id' => $this->roles['super_admin']->id]);
         $this->doctorUser = User::factory()->create(['role_id' => $this->roles['doctor']->id]);

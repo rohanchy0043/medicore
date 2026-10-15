@@ -25,11 +25,11 @@ class ConsultationService
             if (! in_array($appointment->status, ['checked_in', 'in_consultation'], true)) { throw ValidationException::withMessages(['appointment_id' => 'Check in the appointment before starting a consultation.']); }
             $consultation = Consultation::create([
                 'appointment_id' => $appointment->id, 'patient_id' => $appointment->patient_id, 'doctor_id' => $doctor->id,
-                'symptoms' => $data['symptoms'] ?? null, 'diagnosis' => $data['diagnosis'], 'examination_notes' => $data['examination_notes'] ?? null,
+                'symptoms' => $data['symptoms'] ?? null, 'diagnosis' => $data['diagnosis'], 'examination_notes' => $data['examination_notes'] ?? null, 'doctor_notes' => $data['doctor_notes'] ?? null,
                 'treatment_plan' => $data['treatment_plan'] ?? null, 'follow_up_instructions' => $data['follow_up_instructions'] ?? null,
                 'follow_up_date' => $data['follow_up_date'] ?? null,
             ]);
-            MedicalRecord::create(['patient_id' => $appointment->patient_id, 'doctor_id' => $doctor->id, 'consultation_id' => $consultation->id, 'record_type' => 'consultation', 'summary' => $data['diagnosis'], 'details' => ['symptoms' => $data['symptoms'] ?? null, 'treatment_plan' => $data['treatment_plan'] ?? null]]);
+            MedicalRecord::create(['patient_id' => $appointment->patient_id, 'doctor_id' => $doctor->id, 'consultation_id' => $consultation->id, 'record_type' => 'consultation', 'summary' => $data['diagnosis'], 'details' => ['symptoms' => $data['symptoms'] ?? null, 'examination_notes' => $data['examination_notes'] ?? null, 'doctor_notes' => $data['doctor_notes'] ?? null, 'treatment_plan' => $data['treatment_plan'] ?? null, 'follow_up_instructions' => $data['follow_up_instructions'] ?? null]]);
             $appointment->update(['status' => 'completed']);
             return $consultation;
         }, 3);

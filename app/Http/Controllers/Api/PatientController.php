@@ -36,6 +36,6 @@ class PatientController extends Controller
     }
     private function validated(Request $request): array
     {
-        return $request->validate(['first_name' => ['required', 'string', 'max:100'], 'last_name' => ['required', 'string', 'max:100'], 'date_of_birth' => ['nullable', 'date', 'before_or_equal:today'], 'gender' => ['nullable', 'string', 'max:30'], 'phone' => ['required', 'string', 'max:40'], 'email' => ['nullable', 'email'], 'address' => ['nullable', 'string'], 'blood_group' => ['nullable', 'in:A+,A-,B+,B-,AB+,AB-,O+,O-'], 'allergies' => ['nullable', 'string'], 'medical_history' => ['nullable', 'string'], 'emergency_contact_name' => ['nullable', 'string', 'max:120'], 'emergency_contact_phone' => ['nullable', 'string', 'max:40']]);
+        return $request->validate(['first_name' => ['required', 'string', 'max:100'], 'last_name' => ['required', 'string', 'max:100'], 'date_of_birth' => ['nullable', 'date', 'before_or_equal:today'], 'gender' => ['nullable', 'string', 'max:30'], 'phone' => ['required', 'string', 'max:40'], 'email' => ['nullable', 'email'], 'address' => ['nullable', 'string'], 'blood_group' => ['nullable', 'in:A+,A-,B+,B-,AB+,AB-,O+,O-'], 'allergies' => ['nullable', 'string'], 'medical_history' => ['nullable', 'string'], 'chronic_conditions' => ['nullable', 'string', 'max:5000'], 'emergency_contact_name' => ['nullable', 'string', 'max:120'], 'emergency_contact_phone' => ['nullable', 'string', 'max:40']]);
     }
 }

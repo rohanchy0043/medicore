@@ -12,6 +12,32 @@ use Illuminate\Validation\ValidationException;
 
 class AppointmentService
 {
+    public function availableSlots(Doctor $doctor, string $date, ?int $exceptAppointmentId = null): array
+    {
+        $day = CarbonImmutable::parse($date)->startOfDay();
+        $schedule = $doctor->schedules()->where('weekday', $day->isoWeekday())->where('is_available', true)->first();
+        if (! $doctor->is_active || ! $schedule) { return []; }
+        $slotMinutes = (int) $schedule->slot_minutes;
+        $shiftStart = CarbonImmutable::parse($day->toDateString().' '.$schedule->starts_at);
+        $shiftEnd = CarbonImmutable::parse($day->toDateString().' '.$schedule->ends_at);
+        $appointments = Appointment::query()->where('doctor_id', $doctor->id)->whereIn('status', Appointment::ACTIVE_STATUSES)
+            ->whereDate('starts_at', $day->toDateString())->when($exceptAppointmentId, fn ($q) => $q->where('id', '<>', $exceptAppointmentId))
+            ->get(['starts_at', 'ends_at']);
+        $slots = [];
+        for ($start = $shiftStart; $start->addMinutes($slotMinutes)->lte($shiftEnd); $start = $start->addMinutes($slotMinutes)) {
+            $end = $start->addMinutes($slotMinutes);
+            if ($start->lte(now())) { continue; }
+            if ($schedule->break_starts_at && $schedule->break_ends_at) {
+                $breakStart = CarbonImmutable::parse($day->toDateString().' '.$schedule->break_starts_at);
+                $breakEnd = CarbonImmutable::parse($day->toDateString().' '.$schedule->break_ends_at);
+                if ($start->lt($breakEnd) && $end->gt($breakStart)) { continue; }
+            }
+            if ($appointments->contains(fn ($appointment) => $start->lt($appointment->ends_at) && $end->gt($appointment->starts_at))) { continue; }
+            $slots[] = ['value' => $start->format('H:i'), 'label' => $start->format('g:i A'), 'ends_at' => $end->format('H:i')];
+        }
+        return $slots;
+    }
+
     public function create(array $data, int $userId): Appointment
     {
         return DB::transaction(function () use ($data, $userId): Appointment {
@@ -34,6 +60,7 @@ class AppointmentService
             if ($start->lt(now()) || $end->gt($scheduleEnd) || $start->second !== 0 || $offsetMinutes % (int) $schedule->slot_minutes !== 0) {
                 throw ValidationException::withMessages(['starts_at' => 'Select a future appointment slot within the doctor’s schedule.']);
             }
+            if ($this->overlapsBreak($schedule, $start, $end)) { throw ValidationException::withMessages(['starts_at' => 'The selected time overlaps this doctor’s break.']); }
 
             $overlap = Appointment::query()->where('doctor_id', $doctor->id)->whereIn('status', Appointment::ACTIVE_STATUSES)
                 ->where('starts_at', '<', $end)->where('ends_at', '>', $start)->exists();
@@ -84,11 +111,20 @@ class AppointmentService
             if ($start->lt(now()) || $end->gt($scheduleEnd) || $start->second !== 0 || $offsetMinutes % (int) $schedule->slot_minutes !== 0) {
                 throw ValidationException::withMessages(['starts_at' => 'Select a future slot within the doctor’s working hours.']);
             }
+            if ($this->overlapsBreak($schedule, $start, $end)) { throw ValidationException::withMessages(['starts_at' => 'The selected time overlaps this doctor’s break.']); }
             $conflict = Appointment::query()->where('doctor_id', $doctor->id)->where('id', '<>', $locked->id)->whereIn('status', Appointment::ACTIVE_STATUSES)
                 ->where('starts_at', '<', $end)->where('ends_at', '>', $start)->exists();
             if ($conflict) { throw ValidationException::withMessages(['starts_at' => 'That doctor already has an appointment during this time.']); }
             $locked->update(['patient_id' => $data['patient_id'], 'doctor_id' => $doctor->id, 'starts_at' => $start, 'ends_at' => $end, 'reason' => $data['reason'] ?? null, 'notes' => $data['notes'] ?? null]);
             return $locked->refresh();
         }, 3);
+    }
+
+    private function overlapsBreak(object $schedule, CarbonImmutable $start, CarbonImmutable $end): bool
+    {
+        if (! $schedule->break_starts_at || ! $schedule->break_ends_at) { return false; }
+        $breakStart = CarbonImmutable::parse($start->toDateString().' '.$schedule->break_starts_at);
+        $breakEnd = CarbonImmutable::parse($start->toDateString().' '.$schedule->break_ends_at);
+        return $start->lt($breakEnd) && $end->gt($breakStart);
     }
 }

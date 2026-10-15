@@ -69,8 +69,8 @@ class PharmacyService
             return $alerts;
         }, 3);
         if ($alerts !== []) {
-            $admins = User::whereHas('role', fn ($q) => $q->where('name', 'super_admin'))->get();
-            foreach ($alerts as [$medicine, $stock]) { $admins->each->notify(new LowStockNotification($medicine, $stock)); }
+            $staff = User::where('is_active', true)->whereHas('role', fn ($q) => $q->whereIn('name', ['super_admin', 'pharmacist']))->get();
+            foreach ($alerts as [$medicine, $stock]) { $staff->each->notify(new LowStockNotification($medicine, $stock)); }
         }
     }
 }
