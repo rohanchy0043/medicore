@@ -10,5 +10,5 @@ class Role extends Model
 {
     protected $fillable = ['name', 'label'];
     public function users(): HasMany { return $this->hasMany(User::class); }
-    public function permissions(): BelongsToMany { return $this->belongsToMany(Permission::class); }
+    public function permissions(): BelongsToMany { return $this->belongsToMany(Permission::class, 'role_permissions', 'role_id', 'permission_id'); }
 }

@@ -8,5 +8,5 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Permission extends Model
 {
     protected $fillable = ['name', 'label'];
-    public function roles(): BelongsToMany { return $this->belongsToMany(Role::class); }
+    public function roles(): BelongsToMany { return $this->belongsToMany(Role::class, 'role_permissions', 'permission_id', 'role_id'); }
 }
