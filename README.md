@@ -1,17 +1,17 @@
-# MediCore
+# MediCore — Laravel Clinic Management System
 
-MediCore is a Laravel clinic operations system for administrators, doctors, receptionists, and pharmacists. It uses server-rendered Blade pages, a MySQL database, Laravel session authentication, Sanctum API tokens, and transactional services for appointment, pharmacy, and billing workflows.
+MediCore is a Laravel and MySQL clinic management system for administrators, doctors, receptionists, and pharmacists. It supports patient records, appointment scheduling, consultations and prescriptions, pharmacy inventory, billing, and role-based staff workflows. The application uses server-rendered Blade pages, Laravel session authentication, Sanctum API tokens, and transactional services for clinical and billing workflows. See the [search and GitHub setup notes](docs/SEO.md).
 
 ## Features
 
 - Role-based access enforced in Laravel middleware and policies.
-- Patient registration, search, profile history, allergies, appointments, consultations, prescriptions, and billing history.
-- Doctor profiles, specializations, working schedules, consultation fees, and active status.
+- Patient registration, search, profile history, allergies, chronic conditions, secure medical-document uploads, appointments, consultations, prescriptions, and billing history.
+- Doctor profiles and photos, specializations, experience, working schedules with breaks, consultation fees, and active status.
 - Appointment booking with server-checked doctor schedules, overlap prevention, rescheduling, cancellation, and calendar views.
 - Doctor-owned consultation records and prescriptions linked to consultations.
 - Batch-level pharmacy inventory with expiry dates, first-expiry-first-out dispensing, adjustments, and stock movement history.
-- Server-calculated invoices, configured tax, partial payments, refunds, and PDF invoices, receipts, and prescriptions.
-- Role-specific dashboards, date-filtered reports, appointment CSV export, mail/database notifications, and audit records.
+- Server-calculated invoices, additional clinic services, configured tax and payment methods, partial payments, refunds, and printable PDF invoices, receipts, and prescriptions.
+- Role-specific dashboards, date-filtered operational and finance reports, appointment/payment CSV export, follow-up and medicine-expiry alerts, login history, and audit records.
 - Responsive Bootstrap interface, FullCalendar, and Chart.js. These load from public CDNs; the app does not require a JavaScript build step.
 
 ## Stack
@@ -24,7 +24,7 @@ MediCore is a Laravel clinic operations system for administrators, doctors, rece
 
 ## Requirements
 
-Install PHP 8.3 or later with `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `dom`, `xml`, `ctype`, `tokenizer`, and `bcmath`; Composer 2; and MySQL 8. Node.js is optional because frontend assets are served directly from `public/`.
+Install PHP 8.3 or later with `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `intl`, `dom`, `xml`, `ctype`, `tokenizer`, and `bcmath`; Composer 2; and MySQL 8. Node.js is optional because frontend assets are served directly from `public/`.
 
 ## Local installation
 
@@ -55,17 +55,30 @@ Install PHP 8.3 or later with `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `d
    DB_PASSWORD=
    ```
 
-4. Run the migrations and local-only synthetic seed data:
+4. Create the database schema and link public storage:
 
    ```bash
-   php artisan migrate --seed
+   php artisan migrate
    php artisan storage:link
+   ```
+
+5. To create the four local demo login users without adding sample patient or clinic records, run:
+
+   ```bash
+   php artisan db:seed --class=DemoAccountsSeeder
+   ```
+
+   This seeder is restricted to `local` and `testing`. It creates or resets only the Super Admin, Doctor, Receptionist, and Pharmacist demo accounts. Credentials are listed in [Authentication and staff setup](docs/AUTHENTICATION.md). The general `DatabaseSeeder` includes fictional development clinic records; you do not need to run it for the demo logins.
+
+6. Start the local server and open `http://127.0.0.1:8000`:
+
+   ```bash
    php artisan serve
    ```
 
-5. Open `http://127.0.0.1:8000`.
+To enable public self-registration locally, set `MEDICORE_PUBLIC_REGISTRATION=true` in `.env`.
 
-Local/testing seed accounts share the password `password`:
+Local/testing demo accounts are real database users with these credentials:
 
 | Role | Email |
 | --- | --- |
@@ -74,7 +87,7 @@ Local/testing seed accounts share the password `password`:
 | Receptionist | `reception@medicore.test` |
 | Pharmacist | `pharmacy@medicore.test` |
 
-These synthetic accounts are seeded only in `local` and `testing` environments. Change or remove their passwords before exposing a local environment to a network. Seeded patients are fictional development records.
+Use these accounts only in a local or testing environment. Re-running the demo seeder resets their passwords. Do not use demo credentials in production.
 
 ## Adminer
 
@@ -97,11 +110,19 @@ composer test
 php artisan test
 ```
 
-The tests cover login and active roles, API token login, patient authorization, appointment conflicts and schedule boundaries, consultation ownership, prescriptions, invoice totals and payment limits, refunds, and pharmacy stock movements. For deployment-specific confidence, also run migrations and the suite against a disposable MySQL 8 database.
+The tests cover the full web authentication lifecycle, invitations, role/permission checks, API token login, patient authorization, appointment conflicts and schedule boundaries, consultation ownership, prescriptions, invoice totals and payment limits, refunds, and pharmacy stock movements. For deployment-specific confidence, also run migrations and the suite against a disposable MySQL 8 database.
+
+See [Authentication and staff setup](docs/AUTHENTICATION.md) for email delivery, account approval, permissions, and the production Super Admin setup command.
 
 ## API
 
 API routes are documented in [docs/API.md](docs/API.md). Obtain a Sanctum token with `POST /api/auth/login`, then send `Authorization: Bearer <token>` and `Accept: application/json`. Validation errors use Laravel's JSON `422` response format; successful responses use a `data` envelope, and paginated resources include `meta` and `links`.
+
+## GitHub topics
+
+Add these 15 topics to the repository's About section on GitHub to make the project easier to discover:
+
+`clinic-management`, `clinic-management-system`, `healthcare`, `medical-software`, `laravel`, `php`, `mysql`, `patient-management`, `patient-records`, `appointment-scheduling`, `prescription-management`, `pharmacy-inventory`, `medical-billing`, `role-based-access-control`, `bootstrap`
 
 ## Data model
 
@@ -109,13 +130,13 @@ The schema and relationships are documented in [docs/DATABASE.md](docs/DATABASE.
 
 ## Notifications and scheduled work
 
-Local mail defaults to Laravel's `log` mailer, so no paid service is required. Configure SMTP in `.env` to send messages externally. Appointment reminders are scheduled hourly; run Laravel's scheduler in production:
+Local mail defaults to Laravel's `log` mailer, so no paid service is required. Configure SMTP in `.env` to send messages externally. Appointment reminders run hourly; follow-up and medicine-expiry alerts run daily. Run Laravel's scheduler in production:
 
 ```cron
 * * * * * cd /path/to/medicore && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-For production database queues, run `php artisan queue:work --tries=3`. Use the `database` cache/session stores shown in `.env.example`, or explicitly configure equivalent stores for your deployment.
+For local development on Windows, run `php artisan schedule:work` in a second terminal to process scheduled reminders. For production database queues, run `php artisan queue:work --tries=3`. Use the `database` cache/session stores shown in `.env.example`, or explicitly configure equivalent stores for your deployment.
 
 ## Deployment checklist
 
@@ -144,7 +165,7 @@ resources/views       Responsive Blade screens and PDF templates
 public/css, public/js Static UI assets
 routes                Web, API, and scheduler routes
 tests/Feature         Authorization and workflow tests
-docs                  API and relational schema documentation
+docs                  API, database, authentication, and SEO documentation
 ```
 
 ## License
