@@ -171,3 +171,7 @@ docs                  API, database, authentication, and SEO documentation
 ## License
 
 MIT. Review your organization's requirements before using this sample with real patient data.
+#   m e d i c o r e  
+ #   m e d i c o r e  
+ #   m e d i c o r e  
+ 
